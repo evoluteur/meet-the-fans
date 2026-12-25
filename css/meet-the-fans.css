@@ -365,17 +365,42 @@ div.tooltip {
   margin: 0 !important;
   > .search-div {
     flex-grow: 1;
+  }
+  .search-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     > input {
-      display: inline-block;
       height: 24px;
+      width: 78px;
       border: solid 1px #61656b;
       border-radius: 4px;
-      padding: 4px 7px;
+      padding: 4px 24px 4px 7px;
       font-size: 16px;
-      max-width: 100px;
       color: white;
       background-color: #1a212d;
+      /* no clear button when the search box is empty */
+      &:placeholder-shown + .search-clear {
+        display: none;
+      }
     }
+  }
+  .search-clear {
+    position: absolute;
+    right: 1px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #a0a8b4;
+    font-size: 18px;
+    line-height: 24px;
+    cursor: pointer;
+    &:hover {
+      color: white;
+    }
+  }
   }
 }
 

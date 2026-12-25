@@ -4,18 +4,7 @@
     (c) 2026 Olivier Giulieri
 */
 
-const eMap = {};
-const $ = (id) => {
-  const em = eMap[id];
-  if (em) {
-    return em;
-  }
-  const e = document.getElementById(id);
-  if (e) {
-    eMap[id] = e;
-  }
-  return e;
-};
+const $ = (id) => document.getElementById(id);
 
 const refreshRepos = (fRepos, summary) => {
   $("reposList").innerHTML = repoList(fRepos, false, true, true);
@@ -25,8 +14,8 @@ const refreshRepos = (fRepos, summary) => {
   }
 };
 
-const onSearch = (evt, elem) => {
-  const search = evt?.currentTarget?.value;
+const onSearch = () => {
+  const search = $("search")?.value;
   const totalCount = repos?.length || 0;
   if (search) {
     const fRepos = repos.filter((r) => r.name.includes(search));
@@ -35,6 +24,14 @@ const onSearch = (evt, elem) => {
   } else {
     refreshRepos(repos, totalCount);
   }
+};
+
+const clearSearch = (evt) => {
+  evt.stopPropagation();
+  const input = evt.currentTarget.previousElementSibling;
+  input.value = "";
+  input.focus();
+  onSearch();
 };
 
 let sortDirection = 1;
@@ -51,11 +48,12 @@ const onSort = (evt, id) => {
     id === "s"
       ? (a, b) => sortDirection * (b.nbStars - a.nbStars)
       : (a, b) => sortDirection * a.name.localeCompare(b.name);
-  refreshRepos(repos.sort(sortFn));
+  repos.sort(sortFn);
+  onSearch(); // keep the current search filter
 };
 
 const searchBox = () =>
-  `<div class="search-div"><input id="search" type="text" class="field" onkeyup="javascript:onSearch(event,this)" placeholder="Search..."/>
+  `<div class="search-div"><div class="search-box"><input id="search" type="text" class="field" onkeyup="onSearch()" placeholder="Search..."/><button type="button" class="search-clear" onclick="clearSearch(event)" title="Clear search" aria-label="Clear search">&times;</button></div>
 <span id="summary-count">${repos?.length || ""}</span></div>`;
 
 const sortOptions = () =>
